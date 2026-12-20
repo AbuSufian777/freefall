@@ -177,8 +177,8 @@ class Intent:
 
 def _quoted(s: str) -> str | None:
     s = s.strip()
-    pairs = {'"': '"', "'": "'", "“": "”", "‘": "’"}
-    if len(s) >= 2 and pairs.get(s[0]) == s[-1]:
+    pairs = {('"', '"'), ("'", "'"), ("“", "”"), ("“", "“"), ("‘", "’")}
+    if len(s) >= 2 and (s[0], s[-1]) in pairs:
         return s[1:-1]
     return None
 
@@ -214,7 +214,10 @@ def match(
             if link := instant_link(quoted or rest):
                 return Intent("open", text=link)
     if type_match := re.match(r"^type\s+(.+)$", request, re.I | re.S):
-        body = _quoted(type_match[1].strip().rstrip(" .!"))
+        rest = type_match[1].strip().rstrip(" .!")
+        body = _quoted(rest)
+        if body is None and rest and rest[0] in "\"'“”‘’":
+            return None
         if body is not None:
             if not body or len(body) > MAX_TYPE_CHARS or "\n" in body or not body.isprintable():
                 return None
