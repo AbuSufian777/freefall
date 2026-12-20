@@ -213,6 +213,12 @@ def match(
         if quoted is not None or not any(c.isspace() for c in rest):
             if link := instant_link(quoted or rest):
                 return Intent("open", text=link)
+    if type_match := re.match(r"^type\s+(.+)$", request, re.I | re.S):
+        body = _quoted(type_match[1].strip().rstrip(" .!"))
+        if body is not None:
+            if not body or len(body) > MAX_TYPE_CHARS or "\n" in body or not body.isprintable():
+                return None
+            return Intent("type", text=body)
     s = request.replace("’", "'").rstrip(" .!").strip()
     if not s:
         return None
