@@ -29,7 +29,9 @@ from ws_test_server import APP_OWNER_TOKEN, socket_dir, ws_connection
     [
         ("scroll down", "scroll", dict(dy=360)),
         ("type “hello”", "type", dict(text="hello")),
+        ("type “hello“", "type", dict(text="hello")),
         ("type ‘hello’", "type", dict(text="hello")),
+        ("type ‘don’t’", "type", dict(text="don’t")),
         ("Scroll up 5", "scroll", dict(dy=-600)),
         ("scroll down by 2 notches", "scroll", dict(dy=240)),
         ("scroll down a bit", "scroll", dict(dy=120)),
@@ -108,6 +110,11 @@ def test_grammar_matches(text, kind, extra):
         "type",
         "open",
         "‘hello’",
+        "type ‘hello",
+        "type “hello",
+        'type “hello"',
+        "type 'hello’",
+        "type ‘’",
     ],
 )
 def test_everything_else_goes_to_the_model(text):
